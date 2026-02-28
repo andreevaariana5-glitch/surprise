@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #fffafa; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; text-align: center; }
+        .container { width: 90%; max-width: 500px; position: relative; }
+        .screen { display: none; animation: fadeIn 0.6s ease forwards; }
+        .active { display: block; }
+        h1 { color: #d81b60; font-size: 24px; line-height: 1.4; margin-bottom: 20px; }
+        p { color: #666; font-size: 18px; line-height: 1.5; }
+        button { background: #f06292; color: white; border: none; padding: 15px 25px; font-size: 17px; border-radius: 30px; cursor: pointer; margin: 8px; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .check-btn { background: #fff; color: #d81b60; border: 2px solid #f06292; }
+        .check-btn.selected { background: #f06292; color: white; transform: scale(1.1); }
+        #run-btn { position: relative; transition: 0.2s; z-index: 10; }
+        .loader-bar { width: 100%; height: 12px; background: #eee; border-radius: 6px; margin-top: 20px; overflow: hidden; }
+        .progress { width: 0%; height: 100%; background: #f06292; }
+        .seal { background: #ad1457; width: 70px; height: 70px; border-radius: 50%; display: inline-flex; justify-content: center; align-items: center; margin: 10px; color: white; font-weight: bold; font-size: 20px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .seal.broken { opacity: 0.1; transform: scale(0.8); cursor: default; }
+        .final-title { font-size: 32px; color: #c2185b; font-weight: bold; margin-bottom: 15px; }
+        #final-photo { max-width: 100%; max-height: 380px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin: 15px 0; display: none; animation: fadeIn 1s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="s1" class="screen active">
+            <h1>Привет, Катя! 👋<br>У меня есть для тебя важная новость...</h1>
+            <button onclick="next(2)">Хочу узнать</button>
+        </div>
+        <div id="s2" class="screen">
+            <h1>О чем, по-твоему, новость?</h1>
+            <button onclick="next(3)">Космос 🚀</button>
+            <button onclick="next(3)">Лотерея 💰</button>
+            <button onclick="next(3)">Семья ❤️</button>
+            <button onclick="next(3)">Секретные материалы 📂</button>
+        </div>
+        <div id="s3" class="screen">
+            <h1>Система просит подтверждение личности! 🤖</h1>
+            <p>Выбери свои основные качества:</p>
+            <button class="check-btn" onclick="toggleBtn(this)">Самая добрая ✨</button>
+            <button class="check-btn" onclick="toggleBtn(this)">Самая весёлая 🌸</button>
+            <button class="check-btn" onclick="toggleBtn(this)">Просто незаменимая ❤️</button>
+            <br><br>
+            <button id="confirm-btn" style="display:none; background:#ad1457;" onclick="confirmIdentity()">Подтвердить 🔓</button>
+        </div>
+        <div id="s3_5" class="screen">
+            <h1>Анализ завершен... ✨</h1>
+            <p>Система подтверждает: <br><b>Данные верны! Ты именно такая!</b></p>
+            <button onclick="next(4)">Продолжить</button>
+        </div>
+        <div id="s4" class="screen">
+            <h1>Поймай кнопку, чтобы открыть секрет:</h1>
+            <button id="run-btn" onmouseover="runAway()" onclick="next(5)">ОТКРЫТЬ</button>
+        </div>
+        <div id="s5" class="screen">
+            <h1>Синхронизация данных...</h1>
+            <div class="loader-bar"><div id="pbar" class="progress"></div></div>
+            <p id="timer-text" style="margin-top:10px;">0%</p>
+        </div>
+        <div id="s6" class="screen">
+            <h1>Сними три последние защиты:</h1>
+            <div id="seal1" class="seal" onclick="breakSeal(1)">1</div>
+            <div id="seal2" class="seal" onclick="breakSeal(2)">2</div>
+            <div id="seal3" class="seal" onclick="breakSeal(3)">3</div>
+        </div>
+        <div id="s7" class="screen">
+            <div class="final-title">ТЫ СКОРО СТАНЕШЬ ТЁТЕЙ! ❤️</div>
+            <img id="final-photo" alt="Сюрприз">
+        </div>
+    </div>
+    <script>
+        let sealsBroken = 0; 
+        let selectedCount = 0;
+
+        function next(n) { 
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); 
+            const target = document.getElementById('s' + n) || document.getElementById('s3_5'); 
+            target.classList.add('active'); 
+            if(n === 5) startLoader(); 
+        }
+
+        function toggleBtn(btn) { 
+            btn.classList.toggle('selected'); 
+            selectedCount = document.querySelectorAll('.check-btn.selected').length; 
+            document.getElementById('confirm-btn').style.display = selectedCount > 0 ? 'inline-block' : 'none'; 
+        }
+
+        function confirmIdentity() { 
+            next('3_5'); 
+        }
+
+        function runAway() { 
+            const btn = document.getElementById('run-btn'); 
+            const x = Math.random() * 200 - 100; 
+            const y = Math.random() * 200 - 100; 
+            btn.style.transform = `translate(${x}px, ${y}px)`; 
+            if(Math.random() < 0.25) btn.onmouseover = null; 
+        }
+
+        function startLoader() { 
+            let p = 0; 
+            const bar = document.getElementById('pbar'); 
+            const txt = document.getElementById('timer-text'); 
+            const interval = setInterval(() => { 
+                p += 1; 
+                bar.style.width = p + '%'; 
+                txt.innerText = `${p}%`; 
+                if(p >= 100) { 
+                    clearInterval(interval); 
+                    setTimeout(() => next(6), 600); 
+                } 
+            }, 40); 
+        }
+
+        function breakSeal(n) { 
+            const s = document.getElementById('seal' + n); 
+            if(!s.classList.contains('broken')) { 
+                s.classList.add('broken'); 
+                sealsBroken++; 
+                if(sealsBroken === 3) { 
+                    setTimeout(() => { 
+                        const img = document.getElementById('final-photo');
+                        img.src = 'https://i.ibb.co/vCM1VxZZ/image.png'; // картинка загружается только здесь
+                        next(7); 
+                        img.style.display = 'inline-block'; 
+                    }, 600); 
+                } 
+            } 
+        }
+    </script>
+</body>
+</html>
